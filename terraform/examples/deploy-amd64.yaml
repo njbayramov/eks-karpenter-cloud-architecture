@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo-amd64
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: demo-amd64
+  template:
+    metadata:
+      labels:
+        app: demo-amd64
+    spec:
+      nodeSelector:
+        opsfleet.com/arch: amd64
+      containers:
+        - name: nginx
+          image: public.ecr.aws/docker/library/nginx:stable
+          resources:
+            requests:
+              cpu: 250m
+              memory: 256Mi
