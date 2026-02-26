@@ -10,51 +10,51 @@ This proposal uses AWS with EKS as the managed Kubernetes service.
 
 ```mermaid
 flowchart TB
-  U[Users / Browsers] --> R53[Route 53 DNS]
-  R53 --> CF[CloudFront CDN + WAF]
-  CF -->|/ (SPA assets)| S3[S3 Static Website Bucket (Private) via OAC]
-  CF -->|/api/*| ALB[ALB Ingress (Public)]
+  U[Users and Browsers] --> R53[Route 53 DNS]
+  R53 --> CF[CloudFront CDN and WAF]
+  CF -->|SPA assets| S3[S3 Static Website Bucket - Private via OAC]
+  CF -->|API| ALB[ALB Ingress - Public]
 
-  subgraph AWS["AWS Organization"]
-    subgraph Prod["Prod Account"]
-      subgraph VPC["VPC (3 AZs)"]
-        subgraph Pub["Public Subnets (3 AZs)"]
+  subgraph AWS[AWS Organization]
+    subgraph Prod[Prod Account]
+      subgraph VPC[VPC - 3 AZs]
+        subgraph Pub[Public Subnets - 3 AZs]
           ALB
           NAT[NAT Gateways]
         end
 
-        subgraph Priv["Private Subnets (3 AZs)"]
+        subgraph Priv[Private Subnets - 3 AZs]
           EKS[EKS Cluster]
-          NGsys[Managed Node Group (system)]
-          Karp[Karpenter / Autoscaling NodePools]
-          IRSA[IRSA / Pod Identity]
+          NGsys[Managed Node Group - system]
+          Karp[Karpenter - Autoscaling NodePools]
+          IRSA[IRSA and Pod Identity]
           EKS --> NGsys
           EKS --> Karp
         end
 
-        subgraph Data["Data Subnets (3 AZs)"]
-          RDS[(RDS/Aurora PostgreSQL Multi-AZ)]
-          Redis[(ElastiCache Redis)]
+        subgraph Data[Data Subnets - 3 AZs]
+          RDS[RDS or Aurora PostgreSQL - Multi AZ]
+          Redis[ElastiCache Redis]
         end
       end
 
-      ECR[ECR (Container Registry)]
+      ECR[ECR - Container Registry]
       SM[Secrets Manager]
-      CW[CloudWatch Logs/Metrics + Managed Prometheus]
+      CW[CloudWatch Logs and Metrics - Managed Prometheus]
       OTEL[OpenTelemetry Collector]
       KMS[KMS Keys]
       S3logs[S3 Log Buckets]
     end
 
-    subgraph Shared["Shared Services Account"]
-      IdP[SSO / IAM Identity Center]
-      SecHub[Security Hub / GuardDuty]
+    subgraph Shared[Shared Services Account]
+      IdP[IAM Identity Center SSO]
+      SecHub[Security Hub and GuardDuty]
       Audit[Centralized Audit Logs]
-      TFState[S3 + DynamoDB for Terraform State]
+      TFState[S3 and DynamoDB - Terraform State]
     end
 
-    subgraph Dev["Dev Account"]
-      DevEKS[EKS (smaller) / or Namespace-based]
+    subgraph Dev[Dev Account]
+      DevEKS[EKS - smaller]
     end
   end
 
